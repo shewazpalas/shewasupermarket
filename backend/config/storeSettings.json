@@ -1,0 +1,9 @@
+{
+  "storeName": "Shewa Supermarket",
+  "storeAddress": "Addis Ababa, Ethiopia",
+  "phone": "+251 952405567",
+  "email": "shewa@shewasupermarket.com",
+  "currency": "ETB",
+  "taxRate": 15,
+  "receiptFooter": "ሸዋ ሱፐርማርኬትን ስለመረጡ እናመሰግናለን! Thank you for shopping with us!"
+}
