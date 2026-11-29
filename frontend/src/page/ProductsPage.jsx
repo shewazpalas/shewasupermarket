@@ -133,11 +133,11 @@ const ProductsPage = () => {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="page-container">
       {/* Top action bar */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+      <div className="page-header">
         <div>
-          <h2 style={{ margin: "0 0 6px 0", fontSize: "22px", color: "#0f172a" }}>
+          <h2 className="page-title">
             {role === "customer"
               ? "🛍️ የሸቀጦች ዝርዝርና ካታሎግ (Products Catalog)"
               : role === "cashier"
@@ -188,16 +188,9 @@ const ProductsPage = () => {
       </div>
 
       {/* Products Table */}
-      <div
-        style={{
-          backgroundColor: "#ffffff",
-          borderRadius: "12px",
-          border: "1px solid #e2e8f0",
-          overflow: "hidden",
-          boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-        }}
-      >
-        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+      <div className="table-card">
+        <div className="table-scroll">
+          <table className="data-table">
           <thead>
             <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
               <th style={{ padding: "14px 16px", fontSize: "13px", color: "#475569" }}>መለያ (ID)</th>
@@ -249,92 +242,70 @@ const ProductsPage = () => {
                     </span>
                   </td>
                   <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                    <button
-                      onClick={() => setViewingProduct(p)}
-                      style={{
-                        padding: "6px 12px",
-                        backgroundColor: "#eff6ff",
-                        color: "#1d4ed8",
-                        border: "1px solid #bfdbfe",
-                        borderRadius: "6px",
-                        marginRight: "6px",
-                        cursor: "pointer",
-                        fontSize: "12px",
-                        fontWeight: "600",
-                      }}
-                    >
-                      👁️ ዝርዝር (View)
-                    </button>
-                    {canManageProducts && (
-                      <>
-                        <button
-                          onClick={() => openEditModal(p)}
-                          style={{
-                            padding: "6px 12px",
-                            backgroundColor: "#f1f5f9",
-                            color: "#334155",
-                            border: "1px solid #cbd5e1",
-                            borderRadius: "6px",
-                            marginRight: "6px",
-                            cursor: "pointer",
-                            fontSize: "12px",
-                            fontWeight: "600",
-                          }}
-                        >
-                          ✏️ Edit
-                        </button>
-                        <button
-
-                          onClick={() => handleDelete(p.id)}
-                          style={{
-                            padding: "6px 12px",
-                            backgroundColor: "#fee2e2",
-                            color: "#dc2626",
-                            border: "none",
-                            borderRadius: "6px",
-                            cursor: "pointer",
-                            fontSize: "12px",
-                            fontWeight: "600",
-                          }}
-                        >
-                          🗑️ Delete
-                        </button>
-                      </>
-                    )}
+                    <div className="table-actions">
+                      <button
+                        onClick={() => setViewingProduct(p)}
+                        style={{
+                          padding: "6px 12px",
+                          backgroundColor: "#eff6ff",
+                          color: "#1d4ed8",
+                          border: "1px solid #bfdbfe",
+                          borderRadius: "6px",
+                          cursor: "pointer",
+                          fontSize: "12px",
+                          fontWeight: "600",
+                        }}
+                      >
+                        👁️ ዝርዝር (View)
+                      </button>
+                      {canManageProducts && (
+                        <>
+                          <button
+                            onClick={() => openEditModal(p)}
+                            style={{
+                              padding: "6px 12px",
+                              backgroundColor: "#f1f5f9",
+                              color: "#334155",
+                              border: "1px solid #cbd5e1",
+                              borderRadius: "6px",
+                              cursor: "pointer",
+                              fontSize: "12px",
+                              fontWeight: "600",
+                            }}
+                          >
+                            ✏️ Edit
+                          </button>
+                          <button
+                            onClick={() => handleDelete(p.id)}
+                            style={{
+                              padding: "6px 12px",
+                              backgroundColor: "#fee2e2",
+                              color: "#dc2626",
+                              border: "none",
+                              borderRadius: "6px",
+                              cursor: "pointer",
+                              fontSize: "12px",
+                              fontWeight: "600",
+                            }}
+                          >
+                            🗑️ Delete
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Modal for Add / Edit */}
       {showModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              padding: "24px",
-              borderRadius: "12px",
-              width: "100%",
-              maxWidth: "450px",
-              boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
-            }}
-          >
+        <div className="modal-backdrop">
+          <div className="modal-card" style={{ maxWidth: "450px" }}>
             <h3 style={{ margin: "0 0 16px 0", fontSize: "18px", color: "#0f172a" }}>
               {editingProduct ? "✏️ እቃ አስተካክል (Edit Product)" : "➕ አዲስ እቃ መዝግብ (Add Product)"}
             </h3>
@@ -380,7 +351,7 @@ const ProductsPage = () => {
               </div>
 
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px", marginBottom: "4px" }}>
                   <label style={{ fontSize: "13px", fontWeight: "600", color: "#475569" }}>
                     ባርኮድ (Barcode)
                   </label>
@@ -400,14 +371,15 @@ const ProductsPage = () => {
                     🔄 አዲስ ባርኮድ አፍልቅ (Auto Generate)
                   </button>
                 </div>
-                <div style={{ display: "flex", gap: "8px" }}>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                   <input
                     type="text"
                     placeholder="e.g. 208812345678"
                     value={formData.barcode}
                     onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
                     style={{
-                      flex: 1,
+                      flex: "1 1 180px",
+                      minWidth: 0,
                       padding: "8px 12px",
                       borderRadius: "6px",
                       border: "1px solid #cbd5e1",
@@ -475,30 +447,8 @@ const ProductsPage = () => {
 
       {/* Product Details Modal */}
       {viewingProduct && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              padding: "26px",
-              borderRadius: "14px",
-              width: "100%",
-              maxWidth: "480px",
-              boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-            }}
-          >
+        <div className="modal-backdrop">
+          <div className="modal-card" style={{ maxWidth: "480px" }}>
             <div
               style={{
                 display: "flex",
@@ -539,7 +489,7 @@ const ProductsPage = () => {
               </button>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "18px" }}>
+            <div className="grid-2-xs" style={{ gap: "14px", marginBottom: "18px" }}>
               <div
                 style={{
                   padding: "12px",
@@ -655,7 +605,7 @@ const ProductsPage = () => {
               </div>
             )}
 
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", flexWrap: "wrap" }}>
               {canManageProducts && (
                 <button
                   onClick={() => {

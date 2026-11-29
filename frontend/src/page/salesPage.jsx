@@ -23,10 +23,10 @@ const SalesPage = () => {
   }
 
   return (
-    <div style={{ padding: "20px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+    <div className="page-container">
+      <div className="page-header">
         <div>
-          <h2 style={{ margin: "0 0 6px 0", fontSize: "22px", color: "#0f172a" }}>
+          <h2 className="page-title">
             💰 የሽያጭ ማጠቃለያ (Sales Summary)
           </h2>
           <p style={{ margin: 0, color: "#64748b", fontSize: "14px" }}>
@@ -49,7 +49,7 @@ const SalesPage = () => {
         </button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", marginBottom: "24px" }}>
+      <div className="grid-stats">
         <div style={{ backgroundColor: "#ffffff", padding: "20px", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
           <div style={{ fontSize: "13px", color: "#64748b", fontWeight: "600" }}>የዛሬ ጠቅላላ ገቢ</div>
           <div style={{ fontSize: "24px", fontWeight: "800", color: "#10b981", marginTop: "4px" }}>

@@ -243,13 +243,11 @@ const PosPage = () => {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="page-container">
       {/* Top Header with Language Switcher */}
       <div
+        className="page-header"
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
           marginBottom: "18px",
           backgroundColor: "#ffffff",
           padding: "14px 20px",
@@ -259,7 +257,7 @@ const PosPage = () => {
         }}
       >
         <div>
-          <h2 style={{ margin: "0 0 4px 0", fontSize: "20px", color: "#0f172a" }}>
+          <h2 className="page-title" style={{ margin: "0 0 4px 0", fontSize: "20px" }}>
             {t.posTitle}
           </h2>
           <span style={{ fontSize: "13px", color: "#64748b" }}>
@@ -268,7 +266,7 @@ const PosPage = () => {
         </div>
 
         {/* Language Switcher Buttons */}
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
           <span style={{ fontSize: "12px", fontWeight: "700", color: "#64748b" }}>
             🌐 Language:
           </span>
@@ -320,19 +318,8 @@ const PosPage = () => {
       {/* Printable Receipt Modal */}
       {completedOrder && (
         <div
-          className="receipt-modal-backdrop"
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.6)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 9999,
-          }}
+          className="receipt-modal-backdrop modal-backdrop"
+          style={{ zIndex: 9999 }}
         >
           {/* Printable Receipt CSS */}
           <style>{`
@@ -364,13 +351,9 @@ const PosPage = () => {
 
           <div
             id="shewa-pos-receipt"
+            className="modal-card"
             style={{
-              backgroundColor: "#ffffff",
-              padding: "24px",
-              borderRadius: "12px",
-              width: "100%",
               maxWidth: "420px",
-              boxShadow: "0 10px 25px rgba(0,0,0,0.2)",
               fontFamily: "monospace",
               color: "#0f172a",
             }}
@@ -425,7 +408,7 @@ const PosPage = () => {
             </div>
 
             {/* Action Buttons (Excluded from print) */}
-            <div className="no-print" style={{ display: "flex", gap: "10px", marginTop: "18px" }}>
+            <div className="no-print" style={{ display: "flex", gap: "10px", marginTop: "18px", flexWrap: "wrap" }}>
               <button
                 onClick={() => window.print()}
                 style={{
@@ -468,18 +451,19 @@ const PosPage = () => {
       )}
 
       {/* Main POS Interface Grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: "20px" }}>
+      <div className="grid-pos">
         {/* Left: Product Catalog & Barcode Search */}
         <div>
           <div style={{ display: "flex", gap: "10px", marginBottom: "16px" }}>
-            <form onSubmit={handleBarcodeSearch} style={{ display: "flex", flex: 1, gap: "10px" }}>
+            <form onSubmit={handleBarcodeSearch} style={{ display: "flex", flex: 1, gap: "10px", flexWrap: "wrap" }}>
               <input
                 type="text"
                 placeholder={t.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 style={{
-                  flex: 1,
+                  flex: "1 1 200px",
+                  minWidth: 0,
                   padding: "12px 16px",
                   borderRadius: "8px",
                   border: "1px solid #cbd5e1",
@@ -505,16 +489,7 @@ const PosPage = () => {
           </div>
 
           {/* Products Grid */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
-              gap: "12px",
-              maxHeight: "650px",
-              overflowY: "auto",
-              paddingRight: "6px",
-            }}
-          >
+          <div className="grid-pos-products">
             {products.map((prod) => (
               <div
                 key={prod.id}
@@ -648,8 +623,8 @@ const PosPage = () => {
                       border: "1px solid #e2e8f0",
                     }}
                   >
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: "600", fontSize: "13px", color: "#1e293b" }}>
+                    <div style={{ flex: 1, minWidth: 0, paddingRight: "8px" }}>
+                      <div style={{ fontWeight: "600", fontSize: "13px", color: "#1e293b", wordBreak: "break-word" }}>
                         {item.product.name}
                       </div>
                       <div style={{ fontSize: "12px", color: "#64748b" }}>
@@ -657,7 +632,7 @@ const PosPage = () => {
                       </div>
                     </div>
 
-                    <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
                       <button
                         onClick={() => updateQuantity(item.product.id, -1)}
                         style={{
@@ -714,7 +689,7 @@ const PosPage = () => {
             <label style={{ display: "block", fontSize: "12px", fontWeight: "600", color: "#475569", marginBottom: "6px" }}>
               {t.paymentMethod}
             </label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "6px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(90px, 1fr))", gap: "6px" }}>
               {[
                 { id: "cash", label: t.cash },
                 { id: "telebirr", label: t.telebirr },

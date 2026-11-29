@@ -7,6 +7,7 @@ import Sidabar from "../components/Sidabar.jsx";
 const Home = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState({});
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -20,6 +21,7 @@ const Home = () => {
   }, []);
 
   const handleLogout = async () => {
+    setMobileMenuOpen(false);
     try {
       await authApi.logout();
     } catch (e) {
@@ -31,14 +33,23 @@ const Home = () => {
   };
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", backgroundColor: "#f8fafc", fontFamily: "system-ui, sans-serif" }}>
+    <div className="app-shell">
       {/* Role-Based Sidebar Navigation */}
-      <Sidabar user={user} onLogout={handleLogout} />
+      <Sidabar
+        user={user}
+        onLogout={handleLogout}
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, display: "flex", flexDirection: "column", overflowY: "auto", minHeight: "100vh" }}>
+      <main className="app-main">
         {/* Top Header Navbar */}
-        <Navbar user={user} onLogout={handleLogout} />
+        <Navbar
+          user={user}
+          onLogout={handleLogout}
+          onToggleMenu={() => setMobileMenuOpen((prev) => !prev)}
+        />
 
         {/* Page Content View */}
         <div style={{ flex: 1 }}>

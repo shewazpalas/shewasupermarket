@@ -63,11 +63,11 @@ const InventoryPage = () => {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="page-container">
       {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+      <div className="page-header">
         <div>
-          <h2 style={{ margin: "0 0 6px 0", fontSize: "22px", color: "#0f172a" }}>
+          <h2 className="page-title">
             ⚠️ የስቶክ እና ኢንቬንቶሪ ቁጥጥር (Inventory & Restock)
           </h2>
           <p style={{ margin: 0, color: "#64748b", fontSize: "14px" }}>
@@ -76,7 +76,7 @@ const InventoryPage = () => {
         </div>
 
         {/* Threshold selector */}
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div className="page-header-actions">
           <span style={{ fontSize: "13px", color: "#475569", fontWeight: "600" }}>የማስጠንቀቂያ ገደብ (Threshold):</span>
           <select
             value={threshold}
@@ -91,24 +91,17 @@ const InventoryPage = () => {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: "20px" }}>
+      <div className="grid-inventory">
         {/* Low Stock List */}
-        <div
-          style={{
-            backgroundColor: "#ffffff",
-            borderRadius: "12px",
-            border: "1px solid #e2e8f0",
-            overflow: "hidden",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-          }}
-        >
+        <div className="table-card">
           <div style={{ padding: "16px", backgroundColor: "#fff1f2", borderBottom: "1px solid #fecdd3" }}>
             <h3 style={{ margin: 0, fontSize: "16px", color: "#9f1239" }}>
               🚨 ስቶክ ያለቀባቸው ወይም ሊያልቁ የተቃረቡ ({lowStockList.length})
             </h3>
           </div>
 
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+          <div className="table-scroll">
+          <table className="data-table">
             <thead>
               <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
                 <th style={{ padding: "12px 16px", fontSize: "13px", color: "#475569" }}>የእቃ ስም</th>
@@ -172,6 +165,7 @@ const InventoryPage = () => {
                           cursor: "pointer",
                           fontSize: "12px",
                           fontWeight: "600",
+                          whiteSpace: "nowrap",
                         }}
                       >
                         📥 እቃ ሙላ
@@ -182,6 +176,7 @@ const InventoryPage = () => {
               )}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* Restock Action Card */}
@@ -221,7 +216,7 @@ const InventoryPage = () => {
               <label style={{ display: "block", fontSize: "12px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
                 የእርምጃ አይነት (Action Type)
               </label>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+              <div className="grid-2-xs" style={{ gap: "8px" }}>
                 <button
                   type="button"
                   onClick={() => setAdjustType("add")}

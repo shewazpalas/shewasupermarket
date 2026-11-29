@@ -77,10 +77,10 @@ const SettingsPage = () => {
   }
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="page-container">
       {/* Header */}
       <div style={{ marginBottom: "20px" }}>
-        <h2 style={{ margin: "0 0 6px 0", fontSize: "22px", color: "#0f172a" }}>
+        <h2 className="page-title">
           ⚙️ የስርዓቱ እና የሱቁ ቅንብሮች (Settings)
         </h2>
         <p style={{ margin: 0, color: "#64748b", fontSize: "14px" }}>
@@ -88,7 +88,7 @@ const SettingsPage = () => {
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: "24px" }}>
+      <div className="grid-settings">
         {/* Store Settings Form */}
         <div
           style={{
@@ -128,7 +128,7 @@ const SettingsPage = () => {
               />
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+            <div className="grid-2-sm">
               <div>
                 <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
                   ስልክ ቁጥር
@@ -153,7 +153,7 @@ const SettingsPage = () => {
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+            <div className="grid-2-sm">
               <div>
                 <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
                   ኢሜይል

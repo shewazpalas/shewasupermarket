@@ -180,11 +180,11 @@ const UsersPage = () => {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="page-container">
       {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "12px" }}>
+      <div className="page-header" style={{ marginBottom: "16px" }}>
         <div>
-          <h2 style={{ margin: "0 0 6px 0", fontSize: "22px", color: "#0f172a" }}>
+          <h2 className="page-title">
             👤 የስርዓቱ ተጠቃሚዎችና ሰራተኞች (Staff & User Management)
           </h2>
           <p style={{ margin: 0, color: "#64748b", fontSize: "14px" }}>
@@ -239,6 +239,8 @@ const UsersPage = () => {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "8px",
           padding: "12px 16px",
           borderRadius: "8px",
           marginBottom: "16px",
@@ -263,16 +265,9 @@ const UsersPage = () => {
       </div>
 
       {/* Users Table */}
-      <div
-        style={{
-          backgroundColor: "#ffffff",
-          borderRadius: "12px",
-          border: "1px solid #e2e8f0",
-          overflow: "hidden",
-          boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-        }}
-      >
-        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+      <div className="table-card">
+        <div className="table-scroll">
+          <table className="data-table">
           <thead>
             <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
               <th style={{ padding: "14px 16px", fontSize: "13px", color: "#475569" }}>መለያ (ID)</th>
@@ -385,7 +380,7 @@ const UsersPage = () => {
                         </span>
                       )}
                     </td>
-                    <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                    <td style={{ padding: "12px 16px", textAlign: "right", whiteSpace: "nowrap" }}>
                       {isAdmin && !isSelf ? (
                         <button
                           onClick={() => handleDeleteUser(u.id)}
@@ -418,35 +413,13 @@ const UsersPage = () => {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Create User Modal */}
       {showCreateModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-            padding: "16px",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              padding: "26px",
-              borderRadius: "14px",
-              width: "100%",
-              maxWidth: "440px",
-              boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-            }}
-          >
+        <div className="modal-backdrop">
+          <div className="modal-card" style={{ maxWidth: "440px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid #e2e8f0", paddingBottom: "10px" }}>
               <h3 style={{ margin: 0, fontSize: "18px", color: "#0f172a" }}>
                 ➕ አዲስ ተጠቃሚ / ሰራተኛ መመዝገቢያ (Add User)

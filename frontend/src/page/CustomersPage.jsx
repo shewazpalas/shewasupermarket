@@ -116,11 +116,11 @@ const CustomersPage = () => {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="page-container">
       {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+      <div className="page-header">
         <div>
-          <h2 style={{ margin: "0 0 6px 0", fontSize: "22px", color: "#0f172a" }}>
+          <h2 className="page-title">
             👥 የደንበኞች አስተዳደር (Customer Management)
           </h2>
           <p style={{ margin: 0, color: "#64748b", fontSize: "14px" }}>
@@ -163,16 +163,9 @@ const CustomersPage = () => {
       </div>
 
       {/* Customers Table */}
-      <div
-        style={{
-          backgroundColor: "#ffffff",
-          borderRadius: "12px",
-          border: "1px solid #e2e8f0",
-          overflow: "hidden",
-          boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-        }}
-      >
-        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+      <div className="table-card">
+        <div className="table-scroll">
+          <table className="data-table">
           <thead>
             <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
               <th style={{ padding: "14px 16px", fontSize: "13px", color: "#475569" }}>መለያ (ID)</th>
@@ -224,89 +217,68 @@ const CustomersPage = () => {
                     </span>
                   </td>
                   <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                    <button
-                      onClick={() => openHistoryModal(c.id)}
-                      style={{
-                        padding: "6px 10px",
-                        backgroundColor: "#eff6ff",
-                        color: "#1d4ed8",
-                        border: "1px solid #bfdbfe",
-                        borderRadius: "6px",
-                        marginRight: "6px",
-                        cursor: "pointer",
-                        fontSize: "12px",
-                        fontWeight: "600",
-                      }}
-                    >
-                      👁️ ዝርዝር (Details)
-                    </button>
-                    <button
-                      onClick={() => openEditModal(c)}
-                      style={{
-                        padding: "6px 10px",
-                        backgroundColor: "#eff6ff",
-                        color: "#1d4ed8",
-                        border: "1px solid #bfdbfe",
-                        borderRadius: "6px",
-                        marginRight: "6px",
-                        cursor: "pointer",
-                        fontSize: "12px",
-                        fontWeight: "600",
-                      }}
-                    >
-                      ✏️ Edit
-                    </button>
-                    {canDeleteCustomer && (
+                    <div className="table-actions">
                       <button
-                        onClick={() => handleDelete(c.id)}
+                        onClick={() => openHistoryModal(c.id)}
                         style={{
                           padding: "6px 10px",
-                          backgroundColor: "#fee2e2",
-                          color: "#dc2626",
-                          border: "none",
+                          backgroundColor: "#eff6ff",
+                          color: "#1d4ed8",
+                          border: "1px solid #bfdbfe",
                           borderRadius: "6px",
                           cursor: "pointer",
                           fontSize: "12px",
                           fontWeight: "600",
                         }}
                       >
-                        🗑️ Delete
+                        👁️ ዝርዝር (Details)
                       </button>
-                    )}
+                      <button
+                        onClick={() => openEditModal(c)}
+                        style={{
+                          padding: "6px 10px",
+                          backgroundColor: "#eff6ff",
+                          color: "#1d4ed8",
+                          border: "1px solid #bfdbfe",
+                          borderRadius: "6px",
+                          cursor: "pointer",
+                          fontSize: "12px",
+                          fontWeight: "600",
+                        }}
+                      >
+                        ✏️ Edit
+                      </button>
+                      {canDeleteCustomer && (
+                        <button
+                          onClick={() => handleDelete(c.id)}
+                          style={{
+                            padding: "6px 10px",
+                            backgroundColor: "#fee2e2",
+                            color: "#dc2626",
+                            border: "none",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                            fontSize: "12px",
+                            fontWeight: "600",
+                          }}
+                        >
+                          🗑️ Delete
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Add / Edit Modal */}
       {showModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              padding: "24px",
-              borderRadius: "12px",
-              width: "100%",
-              maxWidth: "420px",
-              boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
-            }}
-          >
+        <div className="modal-backdrop">
+          <div className="modal-card" style={{ maxWidth: "420px" }}>
             <h3 style={{ margin: "0 0 16px 0", fontSize: "18px" }}>
               {editingCustomer ? "✏️ ደንበኛ አስተካክል (Edit Customer)" : "➕ አዲስ ደንበኛ መዝግብ"}
             </h3>
@@ -380,32 +352,8 @@ const CustomersPage = () => {
 
       {/* Customer Details & History Modal */}
       {viewHistoryCustomer && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              padding: "26px",
-              borderRadius: "14px",
-              width: "100%",
-              maxWidth: "540px",
-              boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-              maxHeight: "90vh",
-              overflowY: "auto",
-            }}
-          >
+        <div className="modal-backdrop">
+          <div className="modal-card" style={{ maxWidth: "540px" }}>
             {/* Modal Header */}
             <div
               style={{
@@ -453,9 +401,8 @@ const CustomersPage = () => {
 
             {/* Profile Info Grid */}
             <div
+              className="grid-2-sm"
               style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
                 gap: "10px",
                 backgroundColor: "#f8fafc",
                 padding: "14px",
@@ -488,7 +435,7 @@ const CustomersPage = () => {
             </div>
 
             {/* Statistics Cards */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "18px" }}>
+            <div className="grid-2-xs" style={{ marginBottom: "18px" }}>
               <div
                 style={{
                   padding: "12px",
@@ -550,7 +497,7 @@ const CustomersPage = () => {
                       border: "1px solid #e2e8f0",
                     }}
                   >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px", marginBottom: "6px" }}>
                       <span style={{ fontWeight: "700", fontSize: "13px", color: "#0f172a" }}>
                         🧾 ደረሰኝ #{o.id}
                       </span>

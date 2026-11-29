@@ -1,6 +1,6 @@
 import { getRoleMeta } from "../utils/permission.js";
 
-const Navbar = ({ user, onLogout }) => {
+const Navbar = ({ user, onLogout, onToggleMenu }) => {
   const role = (user?.role || "customer").toLowerCase();
   const roleMeta = getRoleMeta(role);
 
@@ -12,29 +12,25 @@ const Navbar = ({ user, onLogout }) => {
   };
 
   return (
-    <header
-      style={{
-        height: "64px",
-        backgroundColor: "#ffffff",
-        borderBottom: "1px solid #e2e8f0",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "0 24px",
-        boxShadow: "0 1px 2px rgba(0, 0, 0, 0.03)",
-      }}
-    >
-      {/* Title / Greeting */}
-      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-        <span style={{ fontSize: "14px", color: "#334155", fontWeight: "600" }}>
-          {getWelcomeText()}
-        </span>
+    <header className="app-navbar">
+      {/* Hamburger Toggle + Title / Greeting */}
+      <div className="navbar-left">
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          onClick={onToggleMenu}
+          aria-label="Toggle navigation menu"
+          title="Menu"
+        >
+          ☰
+        </button>
+        <span className="navbar-welcome">{getWelcomeText()}</span>
       </div>
 
       {/* Right side: Role badge, Date, and User profile */}
-      <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+      <div className="navbar-right">
         {/* Date Display */}
-        <span style={{ fontSize: "12px", color: "#64748b", fontWeight: "500" }}>
+        <span className="navbar-date" style={{ fontSize: "12px", color: "#64748b", fontWeight: "500" }}>
           {new Date().toLocaleDateString("en-US", {
             weekday: "short",
             month: "short",
@@ -55,6 +51,7 @@ const Navbar = ({ user, onLogout }) => {
             fontSize: "12px",
             fontWeight: "700",
             color: roleMeta.color,
+            whiteSpace: "nowrap",
           }}
         >
           <span>{roleMeta.icon}</span>
@@ -62,7 +59,7 @@ const Navbar = ({ user, onLogout }) => {
         </div>
 
         {/* User Quick Info */}
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", borderLeft: "1px solid #e2e8f0", paddingLeft: "16px" }}>
+        <div className="navbar-user">
           <div style={{ textAlign: "right" }}>
             <div style={{ fontSize: "13px", fontWeight: "700", color: "#0f172a" }}>
               {user?.name || "ተጠቃሚ"}

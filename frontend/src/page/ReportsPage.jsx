@@ -69,10 +69,10 @@ const ReportsPage = () => {
   }, [activeTab]);
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="page-container">
       {/* Header */}
       <div style={{ marginBottom: "20px" }}>
-        <h2 style={{ margin: "0 0 6px 0", fontSize: "22px", color: "#0f172a" }}>
+        <h2 className="page-title">
           📈 አጠቃላይ ሪፖርቶችና ትንተናዎች (Supermarket Reports)
         </h2>
         <p style={{ margin: 0, color: "#64748b", fontSize: "14px" }}>
@@ -81,7 +81,7 @@ const ReportsPage = () => {
       </div>
 
       {/* Sub Tabs */}
-      <div style={{ display: "flex", gap: "10px", borderBottom: "1px solid #e2e8f0", paddingBottom: "12px", marginBottom: "20px" }}>
+      <div className="tabs-row">
         {[
           { id: "sales", label: "💰 የሽያጭ ሪፖርት (Sales)" },
           { id: "inventory", label: "📦 የስቶክ ዋጋ ሪፖርት (Inventory)" },
@@ -124,7 +124,7 @@ const ReportsPage = () => {
               alignItems: "flex-end",
             }}
           >
-            <div>
+            <div style={{ flex: "1 1 150px", minWidth: 0 }}>
               <label style={{ display: "block", fontSize: "12px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
                 ከቀን (Start Date)
               </label>
@@ -132,10 +132,10 @@ const ReportsPage = () => {
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }}
               />
             </div>
-            <div>
+            <div style={{ flex: "1 1 150px", minWidth: 0 }}>
               <label style={{ display: "block", fontSize: "12px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
                 እስከ ቀን (End Date)
               </label>
@@ -143,17 +143,17 @@ const ReportsPage = () => {
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }}
               />
             </div>
-            <div>
+            <div style={{ flex: "1 1 150px", minWidth: 0 }}>
               <label style={{ display: "block", fontSize: "12px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
                 የክፍያ ዘዴ
               </label>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                style={{ padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", backgroundColor: "#ffffff" }}
               >
                 <option value="">ሁሉም (All)</option>
                 <option value="cash">Cash</option>
@@ -179,7 +179,7 @@ const ReportsPage = () => {
           </div>
 
           {/* Sales Summary Cards */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "16px", marginBottom: "20px" }}>
+          <div className="grid-stats" style={{ marginBottom: "20px" }}>
             <div style={{ backgroundColor: "#ffffff", padding: "18px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
               <div style={{ fontSize: "12px", color: "#64748b", fontWeight: "600" }}>ጠቅላላ የሽያጭ ገቢ</div>
               <div style={{ fontSize: "22px", fontWeight: "800", color: "#10b981", marginTop: "4px" }}>
@@ -205,7 +205,7 @@ const ReportsPage = () => {
       {/* TAB 2: INVENTORY REPORT */}
       {activeTab === "inventory" && (
         <div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", marginBottom: "20px" }}>
+          <div className="grid-stats" style={{ marginBottom: "20px" }}>
             <div style={{ backgroundColor: "#ffffff", padding: "18px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
               <div style={{ fontSize: "12px", color: "#64748b", fontWeight: "600" }}>የስቶክ ጠቅላላ ግምት ዋጋ</div>
               <div style={{ fontSize: "22px", fontWeight: "800", color: "#10b981", marginTop: "4px" }}>
@@ -230,8 +230,9 @@ const ReportsPage = () => {
 
       {/* TAB 3: TOP SELLING */}
       {activeTab === "top" && (
-        <div style={{ backgroundColor: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+        <div className="table-card">
+          <div className="table-scroll">
+          <table className="data-table-compact">
             <thead>
               <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
                 <th style={{ padding: "12px 16px", fontSize: "13px", color: "#475569" }}>ደረጃ</th>
@@ -253,13 +254,15 @@ const ReportsPage = () => {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 
       {/* TAB 4: CUSTOMERS REPORT */}
       {activeTab === "customers" && (
-        <div style={{ backgroundColor: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+        <div className="table-card">
+          <div className="table-scroll">
+          <table className="data-table-compact">
             <thead>
               <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
                 <th style={{ padding: "12px 16px", fontSize: "13px", color: "#475569" }}>ደንበኛ</th>
@@ -281,6 +284,7 @@ const ReportsPage = () => {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

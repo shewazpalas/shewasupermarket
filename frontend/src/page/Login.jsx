@@ -50,26 +50,20 @@ const Login = () => {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "100dvh",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
         backgroundColor: "#f8fafc",
-        padding: "20px",
+        padding: "16px",
         fontFamily: "system-ui, -apple-system, sans-serif",
       }}
     >
       <form
         onSubmit={handleLogin}
+        className="auth-card"
         style={{
-          width: "100%",
           maxWidth: "380px",
-          padding: "32px",
-          backgroundColor: "#ffffff",
-          borderRadius: "16px",
-          boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
-          display: "flex",
-          flexDirection: "column",
           gap: "16px",
         }}
       >

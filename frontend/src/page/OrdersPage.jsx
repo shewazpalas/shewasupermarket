@@ -243,11 +243,11 @@ const OrdersPage = () => {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="page-container">
       {/* Top Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+      <div className="page-header">
         <div>
-          <h2 style={{ margin: "0 0 6px 0", fontSize: "22px", color: "#0f172a" }}>
+          <h2 className="page-title">
             {isCustomer
               ? "🧾 የእኔ ትዕዛዞችና ደረሰኞች (My Orders & Purchases)"
               : "🧾 የትዕዛዞችና ሽያጮች ዝርዝር (Orders & Sales History)"}
@@ -260,7 +260,7 @@ const OrdersPage = () => {
         </div>
 
         {/* Action Buttons & Status Filter */}
-        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+        <div className="page-header-actions">
           {/* Create Order Button */}
           <button
             onClick={openCreateModal}
@@ -300,16 +300,9 @@ const OrdersPage = () => {
       </div>
 
       {/* Orders Table */}
-      <div
-        style={{
-          backgroundColor: "#ffffff",
-          borderRadius: "12px",
-          border: "1px solid #e2e8f0",
-          overflow: "hidden",
-          boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
-        }}
-      >
-        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+      <div className="table-card">
+        <div className="table-scroll">
+          <table className="data-table">
           <thead>
             <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
               <th style={{ padding: "14px 16px", fontSize: "13px", color: "#475569" }}>የትዕዛዝ ቁጥር</th>
@@ -407,6 +400,7 @@ const OrdersPage = () => {
                         cursor: "pointer",
                         fontSize: "12px",
                         fontWeight: "600",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       👁️ ደረሰኝ እይ (View Receipt)
@@ -417,36 +411,13 @@ const OrdersPage = () => {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Create Order Modal */}
       {showCreateModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              padding: "26px",
-              borderRadius: "14px",
-              width: "100%",
-              maxWidth: "600px",
-              maxHeight: "90vh",
-              overflowY: "auto",
-              boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-            }}
-          >
+        <div className="modal-backdrop">
+          <div className="modal-card" style={{ maxWidth: "600px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid #e2e8f0", paddingBottom: "12px" }}>
               <h3 style={{ margin: 0, fontSize: "20px", color: "#0f172a" }}>
                 🛒 {isCustomer ? "አዲስ ትዕዛዝ መመዝገቢያ (Place Order)" : "አዲስ ትዕዛዝ መመዝገቢያ (Create Order)"}
@@ -496,11 +467,11 @@ const OrdersPage = () => {
                 <span style={{ fontSize: "12px", fontWeight: "700", color: "#475569", textTransform: "uppercase", display: "block", marginBottom: "8px" }}>
                   ➕ እቃዎችን ወደ ትዕዛዙ ጨምር (Add Items)
                 </span>
-                <div style={{ display: "flex", gap: "8px" }}>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                   <select
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
-                    style={{ flex: 2, padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }}
+                    style={{ flex: "1 1 200px", minWidth: 0, padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px" }}
                   >
                     {availableProducts.map((p) => (
                       <option key={p.id} value={p.id} disabled={p.stock <= 0}>
@@ -560,8 +531,8 @@ const OrdersPage = () => {
                           backgroundColor: "#ffffff",
                         }}
                       >
-                        <div style={{ flex: 1 }}>
-                          <div style={{ fontWeight: "600", fontSize: "13px", color: "#0f172a" }}>
+                        <div style={{ flex: 1, minWidth: 0, paddingRight: "8px" }}>
+                          <div style={{ fontWeight: "600", fontSize: "13px", color: "#0f172a", wordBreak: "break-word" }}>
                             {item.product.name}
                           </div>
                           <div style={{ fontSize: "12px", color: "#64748b" }}>
@@ -569,7 +540,7 @@ const OrdersPage = () => {
                           </div>
                         </div>
 
-                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
                           <button
                             type="button"
                             onClick={() => handleUpdateQty(item.product.id, -1)}
@@ -602,7 +573,10 @@ const OrdersPage = () => {
               </div>
 
               {/* Payment Method & Status Grid */}
-              <div style={{ display: "grid", gridTemplateColumns: isCustomer ? "1fr" : "1fr 1fr", gap: "12px" }}>
+              <div
+                className={!isCustomer ? "grid-2-sm" : undefined}
+                style={isCustomer ? { display: "grid", gridTemplateColumns: "1fr", gap: "12px" } : undefined}
+              >
                 <div>
                   <label style={{ display: "block", fontSize: "12px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
                     የክፍያ ዘዴ (Payment Method)
@@ -697,20 +671,8 @@ const OrdersPage = () => {
       {/* Order Details / Printable Receipt Modal */}
       {selectedOrder && (
         <div
-          className="receipt-modal-backdrop"
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.6)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-            padding: "16px",
-          }}
+          className="receipt-modal-backdrop modal-backdrop"
+          style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
         >
           {/* Printable CSS for thermal / standard receipt */}
           <style>{`
@@ -742,14 +704,9 @@ const OrdersPage = () => {
 
           <div
             id="shewa-order-receipt"
+            className="modal-card"
             style={{
-              backgroundColor: "#ffffff",
-              padding: "24px",
-              borderRadius: "14px",
-              width: "100%",
               maxWidth: "440px",
-              maxHeight: "90vh",
-              overflowY: "auto",
               boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
               fontFamily: "monospace, sans-serif",
               color: "#0f172a",
@@ -766,7 +723,7 @@ const OrdersPage = () => {
                   ✕
                 </button>
               </div>
-              <h3 style={{ margin: "0 0 4px 0", fontSize: "20px", fontWeight: "800", color: "#0f172a" }}>
+              <h3 style={{ margin: "0 0 4px 0", padding: "0 24px", fontSize: "20px", fontWeight: "800", color: "#0f172a" }}>
                 🛒 ሸዋ ሱፐርማርኬት
               </h3>
               <p style={{ margin: "2px 0", fontSize: "12px", color: "#475569" }}>Shewa Supermarket PLC</p>
@@ -928,7 +885,7 @@ const OrdersPage = () => {
             </div>
 
             {/* Modal Action Buttons (Hidden when printing) */}
-            <div className="no-print" style={{ display: "flex", gap: "10px", marginTop: "16px" }}>
+            <div className="no-print" style={{ display: "flex", gap: "10px", marginTop: "16px", flexWrap: "wrap" }}>
               <button
                 type="button"
                 onClick={() => window.print()}

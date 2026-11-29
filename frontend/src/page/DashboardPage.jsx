@@ -81,11 +81,11 @@ const DashboardPage = () => {
   ];
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div className="page-container">
       {/* Top Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
+      <div className="page-header" style={{ marginBottom: "24px" }}>
         <div>
-          <h2 style={{ margin: "0 0 6px 0", fontSize: "24px", color: "#0f172a", fontWeight: "700" }}>
+          <h2 className="page-title" style={{ fontSize: "24px", fontWeight: "700" }}>
             📊 የሸዋ ሱፐርማርኬት ዳሽቦርድ (Overview)
           </h2>
           <p style={{ margin: 0, color: "#64748b", fontSize: "14px" }}>
@@ -110,14 +110,7 @@ const DashboardPage = () => {
       </div>
 
       {/* Stat Cards Grid */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "16px",
-          marginBottom: "28px",
-        }}
-      >
+      <div className="grid-stats" style={{ marginBottom: "28px" }}>
         {statCards.map((card, idx) => (
           <div
             key={idx}
@@ -144,7 +137,7 @@ const DashboardPage = () => {
       </div>
 
       {/* Two Column Section: Recent Orders & Payment Methods */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: "20px" }}>
+      <div className="grid-dashboard-panels">
         {/* Recent Orders */}
         <div
           style={{
@@ -166,6 +159,8 @@ const DashboardPage = () => {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: "8px",
                     padding: "12px",
                     backgroundColor: "#f8fafc",
                     borderRadius: "8px",
@@ -226,6 +221,8 @@ const DashboardPage = () => {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: "8px",
                     padding: "14px",
                     backgroundColor: "#f8fafc",
                     borderRadius: "8px",
