@@ -2,14 +2,32 @@ import "dotenv/config";
 import pkg from "pg";
 const { Pool } = pkg;
 
-// PostgreSQL Connection Pool
-const pool = new Pool({
-  user: process.env.DB_USER || "postgres",
-  host: process.env.DB_HOST || "localhost",
-  database: process.env.DB_NAME || "suppermarket",
-  password: process.env.DB_PASSWORD || "123456",
-  port: process.env.DB_PORT || 5432,
-});
+const buildPoolConfig = () => {
+  const dbUrl = process.env.DATABASE_URL;
+  const isLocalHost = !dbUrl || /localhost|127\.0\.0\.1/i.test(dbUrl);
+  const useSsl =
+    (process.env.DB_SSL || "").toLowerCase() === "true" ||
+    (dbUrl && dbUrl.includes("sslmode=require")) ||
+    (process.env.NODE_ENV === "production" && !isLocalHost && !(dbUrl || "").includes("sslmode=disable"));
+
+  const ssl = useSsl ? { rejectUnauthorized: false } : false;
+
+  if (dbUrl) {
+    return { connectionString: dbUrl, ssl };
+  }
+
+  return {
+    user: process.env.DB_USER || "postgres",
+    host: process.env.DB_HOST || "localhost",
+    database: process.env.DB_NAME || "suppermarket",
+    password: process.env.DB_PASSWORD || "123456",
+    port: process.env.DB_PORT || 5432,
+    ssl,
+  };
+};
+
+// PostgreSQL Connection Pool (supports local DB and Cloud DATABASE_URL with SSL)
+const pool = new Pool(buildPoolConfig());
 
 // Create tables automatically if they do not exist
 export const initDB = async () => {

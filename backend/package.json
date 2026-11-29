@@ -6,9 +6,14 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "start:prod": "npx prisma db push && node server.js",
+    "build": "npx prisma generate",
     "dev": "nodemon server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "keywords": [],
   "author": "",

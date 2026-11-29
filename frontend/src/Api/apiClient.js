@@ -1,5 +1,6 @@
-// Backend Base URL: ከ .env ወይም በቀጥታ ከዚህ መቀየር ትችላለህ
-export const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
+// Backend Base URL: ከ .env (/api proxy በ dev፣ ወይም deployed Backend URL በ production)
+const rawBase = import.meta.env.VITE_API_BASE_URL || "https://localhost:3443";
+export const API_BASE = rawBase.replace(/\/+$/, "");
 
 // Helper: Get JWT token and authorization headers
 export const getAuthHeaders = () => {

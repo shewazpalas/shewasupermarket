@@ -8,15 +8,16 @@ const RECONNECT_MIN_MS = 1000;
 const RECONNECT_MAX_MS = 10000;
 
 /**
- * Parse REDIS_URL into connection parameters.
+ * Parse REDIS_URL into connection parameters (supports redis:// and rediss:// for cloud Redis).
  */
 const parseRedisUrl = (rawUrl) => {
   try {
     const parsed = new URL(rawUrl || DEFAULT_REDIS_URL);
     const dbMatch = parsed.pathname ? parsed.pathname.replace("/", "") : "";
     const db = dbMatch ? parseInt(dbMatch, 10) : 0;
+    const useTls = parsed.protocol === "rediss:";
     return {
-      tls: parsed.protocol === "rediss:",
+      tls: useTls,
       host: parsed.hostname || "127.0.0.1",
       port: parsed.port ? parseInt(parsed.port, 10) : 6379,
       username: parsed.username ? decodeURIComponent(parsed.username) : null,
@@ -174,7 +175,12 @@ class NativeRedisClient {
     this.connectingPromise = new Promise((resolve) => {
       const { host, port, tls: useTls, username, password, db } = this.config;
       const socket = useTls
-        ? tls.connect({ host, port })
+        ? tls.connect({
+            host,
+            port,
+            minVersion: "TLSv1.2",
+            ...(net.isIP(host) ? {} : { servername: host }),
+          })
         : net.createConnection({ host, port });
 
       this.socket = socket;
@@ -189,9 +195,7 @@ class NativeRedisClient {
         resolve(ok);
       };
 
-      const connectEvent = useTls ? "secureConnect" : "connect";
-
-      socket.once(connectEvent, async () => {
+      socket.once(useTls ? "secureConnect" : "connect", async () => {
         try {
           if (password) {
             if (username) {

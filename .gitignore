@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables (NEVER commit secrets)
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Production builds
+dist/
+**/dist/
+dist-ssr/
+
+# TLS private keys & local dev certificates
+backend/certs/*.key
+backend/certs/*.crt
+backend/certs/*.pem
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+

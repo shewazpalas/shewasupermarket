@@ -1,4 +1,6 @@
 import "dotenv/config";
+import fs from "node:fs";
+import https from "node:https";
 import express from "express";
 import cors from "cors";
 import { initDB } from "./db.js";
@@ -21,10 +23,39 @@ import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 const app = express();
+const isProd = process.env.NODE_ENV === "production";
 const PORT = process.env.PORT || 3000;
 
-// Middlewares
-app.use(cors());
+// Trust reverse proxy headers (Render, Railway, Nginx, Cloudflare)
+app.set("trust proxy", 1);
+
+// Security Headers
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  if (req.secure || req.headers["x-forwarded-proto"] === "https") {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  next();
+});
+
+// CORS Configuration (restricts to CORS_ORIGIN in production if specified)
+const allowedOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 // Initialize Database Tables and Connect Redis Cache
@@ -44,21 +75,51 @@ app.use("/inventory", inventoryRoutes);   // GET /inventory/low-stock, POST /inv
 app.use("/sales", salesRoutes);           // GET /sales/summary
 app.use("/users", userRoutes);            // GET, PUT, DELETE /users
 
-// Root Health Check
-app.get("/", (req, res) => {
+// Root & Health Check
+const healthHandler = (req, res) => {
+  const isHttps = Boolean(req.secure || req.headers["x-forwarded-proto"] === "https");
   res.json({
+    status: "ok",
     message: "Shewa Supermarket Backend API is running smoothly!",
+    environment: isProd ? "production" : "development",
+    protocol: isHttps ? "https" : "http",
+    tls: isHttps,
     redis: isRedisConnected() ? "connected" : "disconnected",
   });
-});
+};
+
+app.get("/", healthHandler);
+app.get("/health", healthHandler);
 
 // Custom Error Middlewares
 app.use(notFound);
 app.use(errorHandler);
 
-const server = app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+const keyPath = process.env.TLS_KEY_PATH || "./certs/server.key";
+const certPath = process.env.TLS_CERT_PATH || "./certs/server.crt";
+const useLocalHttps =
+  !isProd &&
+  (process.env.USE_HTTPS || "true").toLowerCase() !== "false" &&
+  fs.existsSync(keyPath) &&
+  fs.existsSync(certPath);
+
+let server;
+if (useLocalHttps) {
+  const TLS_PORT = process.env.TLS_PORT || 3443;
+  const tlsOptions = {
+    key: fs.readFileSync(keyPath),
+    cert: fs.readFileSync(certPath),
+    minVersion: "TLSv1.2",
+  };
+  server = https.createServer(tlsOptions, app).listen(TLS_PORT, () => {
+    console.log(`🔐 HTTPS Server running on https://localhost:${TLS_PORT}`);
+  });
+} else {
+  // Cloud PaaS (Render/Railway/Fly.io) & Nginx handle TLS upstream and expect HTTP on PORT
+  server = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`🚀 Server running on http://0.0.0.0:${PORT} (${isProd ? "production" : "development"})`);
+  });
+}
 
 const shutdown = async () => {
   await closeRedis();
