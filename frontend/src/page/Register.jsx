@@ -18,20 +18,23 @@ const Register = () => {
     setError("");
     setLoading(true);
 
-    // Call backend API via authApi service
-    const res = await authApi.register({ name, phone, email, password });
-    setLoading(false);
+    try {
+      // Call backend API via authApi service
+      const res = await authApi.register({ name, phone, email, password });
 
-    if (res?.user || res?.token) {
-      if (res.token) {
-        localStorage.setItem("token", res.token);
+      if (res?.user || res?.token) {
+        if (res.token) {
+          localStorage.setItem("token", res.token);
+        }
+        toast.success("በተሳካ ሁኔታ ተመዝግቧል! አሁን መግባት ይችላሉ። ✅");
+        navigate("/login");
+      } else {
+        const err = res?.message || "ምዝገባው አልተሳካም! እባክዎ እንደገና ይሞክሩ።";
+        setError(err);
+        toast.error(err);
       }
-      toast.success("በተሳካ ሁኔታ ተመዝግቧል! አሁን መግባት ይችላሉ። ✅");
-      navigate("/login");
-    } else {
-      const err = res?.message || "ምዝገባው አልተሳካም! እባክዎ እንደገና ይሞክሩ።";
-      setError(err);
-      toast.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 

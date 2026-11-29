@@ -8,6 +8,17 @@ const UsersPage = () => {
   const [roleFilter, setRoleFilter] = useState("");
   const [currentUser, setCurrentUser] = useState(null);
 
+  // Create User Modal State
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    password: "",
+    role: "cashier",
+  });
+
   // Load current logged-in user to check permissions
   useEffect(() => {
     try {
@@ -41,6 +52,57 @@ const UsersPage = () => {
   useEffect(() => {
     loadUsers(roleFilter);
   }, [roleFilter]);
+
+  const openCreateModal = () => {
+    setFormData({
+      name: "",
+      phone: "",
+      email: "",
+      password: "",
+      role: "cashier",
+    });
+    setShowCreateModal(true);
+  };
+
+  const handleCreateUser = async (e) => {
+    e.preventDefault();
+    if (!canManageRoles) {
+      toast.warning("አዲስ ተጠቃሚ ለመጨመር የ Admin ወይም Manager ፈቃድ ያስፈልጋል!");
+      return;
+    }
+
+    if (!formData.name.trim() || !formData.email.trim() || !formData.password) {
+      toast.warning("ስም፣ Email እና Password ያስፈልጋል!");
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      toast.warning("የይለፍ ቃል ቢያንስ 6 ፊደላት/ቁጥሮች መሆን አለበት!");
+      return;
+    }
+
+    if (isManager && formData.role.toLowerCase() === "admin") {
+      toast.error("ማናጀር (Manager) የአስተዳዳሪ (Admin) ተጠቃሚ መፍጠር አይችልም!");
+      return;
+    }
+
+    setCreating(true);
+    try {
+      const res = await userApi.createUser(formData);
+      if (res?.user) {
+        toast.success(res.message || "አዲስ ተጠቃሚ በተሳካ ሁኔታ ተመዝግቧል! ✅");
+        setShowCreateModal(false);
+        loadUsers(roleFilter);
+      } else {
+        toast.error(res?.message || "ተጠቃሚ መመዝገብ አልተቻለም!");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("ከሰርቨር ጋር መገናኘት አልተቻለም!");
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const handleRoleChange = async (userId, newRole) => {
     const target = users.find((u) => u.id === userId);
@@ -130,20 +192,44 @@ const UsersPage = () => {
           </p>
         </div>
 
-        {/* Filter */}
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <span style={{ fontSize: "13px", color: "#475569", fontWeight: "600" }}>በማዕረግ አጣራ:</span>
-          <select
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
-            style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", backgroundColor: "#fff" }}
-          >
-            <option value="">ሁሉም (All Roles)</option>
-            <option value="admin">Admin (አስተዳዳሪ)</option>
-            <option value="manager">Manager (ማናጀር)</option>
-            <option value="cashier">Cashier (ካሺየር)</option>
-            <option value="customer">Customer (ደንበኛ)</option>
-          </select>
+        {/* Add User Button & Filter */}
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+          {canManageRoles && (
+            <button
+              onClick={openCreateModal}
+              style={{
+                padding: "9px 16px",
+                backgroundColor: "#2563eb",
+                color: "#ffffff",
+                border: "none",
+                borderRadius: "8px",
+                fontWeight: "700",
+                fontSize: "13px",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                boxShadow: "0 2px 4px rgba(37,99,235,0.2)",
+              }}
+            >
+              ➕ አዲስ ተጠቃሚ ጨምር (Add User)
+            </button>
+          )}
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <span style={{ fontSize: "13px", color: "#475569", fontWeight: "600" }}>በማዕረግ አጣራ:</span>
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", backgroundColor: "#fff" }}
+            >
+              <option value="">ሁሉም (All Roles)</option>
+              <option value="admin">Admin (አስተዳዳሪ)</option>
+              <option value="manager">Manager (ማናጀር)</option>
+              <option value="cashier">Cashier (ካሺየር)</option>
+              <option value="customer">Customer (ደንበኛ)</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -333,6 +419,163 @@ const UsersPage = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Create User Modal */}
+      {showCreateModal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 1000,
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "#ffffff",
+              padding: "26px",
+              borderRadius: "14px",
+              width: "100%",
+              maxWidth: "440px",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", borderBottom: "1px solid #e2e8f0", paddingBottom: "10px" }}>
+              <h3 style={{ margin: 0, fontSize: "18px", color: "#0f172a" }}>
+                ➕ አዲስ ተጠቃሚ / ሰራተኛ መመዝገቢያ (Add User)
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(false)}
+                style={{ background: "none", border: "none", fontSize: "18px", cursor: "pointer", color: "#64748b" }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateUser} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
+                  ሙሉ ስም (Full Name) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="ለምሳሌ: Abebe Kebede"
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
+                  ስልክ ቁጥር (Phone Number)
+                </label>
+                <input
+                  type="tel"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  placeholder="ለምሳሌ: 0911223344"
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
+                  ኢሜይል (Email) *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="user@shewa.com"
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
+                  የይለፍ ቃል (Password — ቢያንስ 6 ፊደል) *
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  placeholder="••••••••"
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#475569", marginBottom: "4px" }}>
+                  ማዕረግ (Role) *
+                </label>
+                <select
+                  value={formData.role}
+                  onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px", backgroundColor: "#ffffff", boxSizing: "border-box" }}
+                >
+                  {isAdmin && <option value="admin">Admin (አስተዳዳሪ)</option>}
+                  <option value="manager">Manager (ማናጀር)</option>
+                  <option value="cashier">Cashier (ካሺየር)</option>
+                  <option value="customer">Customer (ደንበኛ)</option>
+                </select>
+                {isManager && (
+                  <p style={{ margin: "6px 0 0 0", fontSize: "11px", color: "#64748b" }}>
+                    🔒 ማናጀር `Admin` ተጠቃሚ መፍጠር አይችልም (Manager cannot create Admin accounts)።
+                  </p>
+                )}
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "8px" }}>
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  style={{
+                    padding: "9px 16px",
+                    borderRadius: "8px",
+                    border: "1px solid #cbd5e1",
+                    background: "#ffffff",
+                    cursor: "pointer",
+                    fontSize: "13px",
+                    fontWeight: "600",
+                    color: "#334155",
+                  }}
+                >
+                  ተመለስ (Cancel)
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating}
+                  style={{
+                    padding: "9px 20px",
+                    borderRadius: "8px",
+                    border: "none",
+                    backgroundColor: creating ? "#94a3b8" : "#16a34a",
+                    color: "#ffffff",
+                    fontWeight: "700",
+                    fontSize: "13px",
+                    cursor: creating ? "not-allowed" : "pointer",
+                  }}
+                >
+                  {creating ? "በመመዝገብ ላይ..." : "✅ መዝግብ (Save User)"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

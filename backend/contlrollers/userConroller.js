@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import prisma from "../config/prisma.js";
 import asyncHandler from "../middleware/asyncHandler.js";
 import { withCache, invalidateScopes } from "../config/redis.js";
+import { hashPassword } from "../utils/passwordUtils.js";
 
 const JWT_SECRET = process.env.JWT_SECRET || "shewa_supermarket_secret_key_2026";
 
@@ -207,9 +208,77 @@ const deleteUser = asyncHandler(async (req, res) => {
   });
 });
 
+// 5. Create new user / staff (Admin can create any role; Manager can create manager/cashier/customer, NOT admin)
+const createUser = asyncHandler(async (req, res) => {
+  const requester = await verifyAdminOrManager(req, res);
+  const requesterRole = (requester?.role || req.user?.role || "").toLowerCase();
+
+  const { name, phone, email, password, role = "cashier" } = req.body;
+
+  if (!name || !email || !password) {
+    res.status(400);
+    throw new Error("ስም፣ Email እና Password ያስፈልጋል!");
+  }
+
+  if (password.length < 6) {
+    res.status(400);
+    throw new Error("የይለፍ ቃል ቢያንስ 6 ፊደላት/ቁጥሮች መሆን አለበት!");
+  }
+
+  const validRoles = ["admin", "manager", "cashier", "customer"];
+  const formattedRole = (role || "cashier").toLowerCase().trim();
+
+  if (!validRoles.includes(formattedRole)) {
+    res.status(400);
+    throw new Error(`የተሳሳተ Role! የሚፈቀዱት: ${validRoles.join(", ")}`);
+  }
+
+  // CRITICAL: Manager CANNOT create an Admin user!
+  if (requesterRole === "manager" && formattedRole === "admin") {
+    res.status(403);
+    throw new Error("ማናጀር (Manager) የአስተዳዳሪ (Admin) ተጠቃሚ መፍጠር አይችልም! ይህ የ Admin ብቻ ስልጣን ነው።");
+  }
+
+  const cleanEmail = email.trim();
+  const existing = await prisma.user.findUnique({
+    where: { email: cleanEmail },
+  });
+
+  if (existing) {
+    res.status(400);
+    throw new Error("ይህ Email ቀድሞውኑ ተመዝግቧል!");
+  }
+
+  const newUser = await prisma.user.create({
+    data: {
+      name: name.trim(),
+      phone: phone ? phone.trim() : null,
+      email: cleanEmail,
+      password: hashPassword(password),
+      role: formattedRole,
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      role: true,
+      createdAt: true,
+    },
+  });
+
+  await invalidateScopes("users", "customers", "dashboard", "reports");
+
+  res.status(201).json({
+    message: `አዲስ ተጠቃሚ '${newUser.name}' (${formattedRole}) በተሳካ ሁኔታ ተመዝግቧል! ✅`,
+    user: newUser,
+  });
+});
+
 export default {
   getUsers,
   getUserById,
+  createUser,
   updateUserRole,
   deleteUser,
 };

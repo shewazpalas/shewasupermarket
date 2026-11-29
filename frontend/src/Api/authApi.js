@@ -1,56 +1,64 @@
 import { API_BASE, getAuthHeaders } from "./apiClient.js";
 
-const register = async (userData) => {
-  const res = await fetch(`${API_BASE}/register`, {
+const requestAuth = async (path, options = {}) => {
+  try {
+    const res = await fetch(`${API_BASE}${path}`, options);
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      return {
+        error: true,
+        message: "ከ Backend ጋር መገናኘት አልተቻለም! እባክዎ Backend መብራቱን እና Vite proxy መስራቱን ያረጋግጡ።",
+      };
+    }
+    return await res.json();
+  } catch (error) {
+    console.error("Auth Request Error:", error);
+    return {
+      error: true,
+      message: "የኔትወርክ ወይም የሰርቨር ስህተት! እባክዎ Backend መብራቱን ያረጋግጡ።",
+    };
+  }
+};
+
+const register = (userData) =>
+  requestAuth("/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(userData),
   });
-  return await res.json();
-};
 
-const login = async (credentials) => {
-  const res = await fetch(`${API_BASE}/login`, {
+const login = (credentials) =>
+  requestAuth("/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(credentials),
   });
-  return await res.json();
-};
 
-const getProfile = async () => {
-  const res = await fetch(`${API_BASE}/profile`, {
+const getProfile = () =>
+  requestAuth("/profile", {
     method: "GET",
     headers: getAuthHeaders(),
   });
-  return await res.json();
-};
 
-const changePassword = async (passwords) => {
-  const res = await fetch(`${API_BASE}/change-password`, {
+const changePassword = (passwords) =>
+  requestAuth("/change-password", {
     method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(passwords),
   });
-  return await res.json();
-};
 
-const forgotPassword = async (data) => {
-  const res = await fetch(`${API_BASE}/forgot-password`, {
+const forgotPassword = (data) =>
+  requestAuth("/forgot-password", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
-  return await res.json();
-};
 
-const logout = async () => {
-  const res = await fetch(`${API_BASE}/logout`, {
+const logout = () =>
+  requestAuth("/logout", {
     method: "POST",
     headers: getAuthHeaders(),
   });
-  return await res.json();
-};
 
 const authApi = {
   register,

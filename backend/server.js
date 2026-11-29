@@ -121,10 +121,41 @@ if (useLocalHttps) {
   });
 }
 
-const shutdown = async () => {
-  await closeRedis();
-  server.close(() => process.exit(0));
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.error(`❌ Port ${err.port} ቀድሞውኑ ተይዟል! አሮጌውን ለመዝጋት: fuser -k ${err.port}/tcp`);
+    process.exit(1);
+  }
+  throw err;
+});
+
+let shuttingDown = false;
+const shutdown = async (signal) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+
+  const forceTimer = setTimeout(() => {
+    if (signal === "SIGUSR2") process.kill(process.pid, "SIGUSR2");
+    else process.exit(0);
+  }, 1000);
+  forceTimer.unref();
+
+  // Immediately close keep-alive sockets so nodemon/restarts never hit EADDRINUSE
+  if (typeof server.closeAllConnections === "function") {
+    server.closeAllConnections();
+  }
+  await closeRedis().catch(() => {});
+
+  server.close(() => {
+    clearTimeout(forceTimer);
+    if (signal === "SIGUSR2") {
+      process.kill(process.pid, "SIGUSR2");
+    } else {
+      process.exit(0);
+    }
+  });
 };
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.once("SIGUSR2", () => shutdown("SIGUSR2"));

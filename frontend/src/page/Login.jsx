@@ -16,31 +16,34 @@ const Login = () => {
     setError("");
     setLoading(true);
 
-    // Call backend API via authApi service
-    const res = await authApi.login({ email, password });
-    setLoading(false);
+    try {
+      // Call backend API via authApi service
+      const res = await authApi.login({ email, password });
 
-    if (res?.token) {
-      localStorage.setItem("token", res.token);
-      if (res.user) {
-        localStorage.setItem("user", JSON.stringify(res.user));
-      }
+      if (res?.token) {
+        localStorage.setItem("token", res.token);
+        if (res.user) {
+          localStorage.setItem("user", JSON.stringify(res.user));
+        }
 
-      toast.success(`እንኳን በደህና መጡ ${res.user?.name || ""}! ✅`);
+        toast.success(`እንኳን በደህና መጡ ${res.user?.name || ""}! ✅`);
 
-      // Role-based redirect
-      const role = (res.user?.role || "customer").toLowerCase();
-      if (role === "cashier") {
-        navigate("/pos");
-      } else if (role === "customer") {
-        navigate("/products");
+        // Role-based redirect
+        const role = (res.user?.role || "customer").toLowerCase();
+        if (role === "cashier") {
+          navigate("/pos");
+        } else if (role === "customer") {
+          navigate("/products");
+        } else {
+          navigate("/");
+        }
       } else {
-        navigate("/");
+        const errMsg = res?.message || "የተሳሳተ Email ወይም Password!";
+        setError(errMsg);
+        toast.error(errMsg);
       }
-    } else {
-      const errMsg = res?.message || "የተሳሳተ Email ወይም Password!";
-      setError(errMsg);
-      toast.error(errMsg);
+    } finally {
+      setLoading(false);
     }
   };
 

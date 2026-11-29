@@ -17,6 +17,15 @@ const getUserById = async (id) => {
   return await res.json();
 };
 
+const createUser = async (userData) => {
+  const res = await fetch(`${API_BASE}/users`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify(userData),
+  });
+  return await res.json();
+};
+
 const updateUserRole = async (id, role) => {
   const res = await fetch(`${API_BASE}/users/${id}/role`, {
     method: "PUT",
@@ -37,6 +46,7 @@ const deleteUser = async (id) => {
 const userApi = {
   getUsers,
   getUserById,
+  createUser,
   updateUserRole,
   deleteUser,
 };

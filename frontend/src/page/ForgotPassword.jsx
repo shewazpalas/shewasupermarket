@@ -27,16 +27,19 @@ const ForgotPassword = () => {
     }
 
     setLoading(true);
-    const res = await authApi.forgotPassword({ email, newPassword });
-    setLoading(false);
+    try {
+      const res = await authApi.forgotPassword({ email, newPassword });
 
-    if (res?.message && !res.error && !res.stack) {
-      setSuccess(res.message);
-      setEmail("");
-      setNewPassword("");
-      setConfirmPassword("");
-    } else {
-      setError(res?.message || "የይለፍ ቃል መቀየር አልተቻለም!");
+      if (res?.message && !res.error && !res.stack) {
+        setSuccess(res.message);
+        setEmail("");
+        setNewPassword("");
+        setConfirmPassword("");
+      } else {
+        setError(res?.message || "የይለፍ ቃል መቀየር አልተቻለም!");
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
